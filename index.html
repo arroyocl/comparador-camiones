@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparador de Camiones — Andes Motor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #0090DF;
+      --blue-dark: #0070b0;
+      --blue-light: rgba(0, 144, 223, 0.08);
+      --white: #ffffff;
+      --bg: #f0f7fd;
+      --dark: #0a1628;
+      --gray: #6b7280;
+      --gray-light: #e5f0f8;
+      --border: #cce3f5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--dark);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: var(--blue);
+      padding: 0 3rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand { display: flex; align-items: center; gap: 1rem; }
+
+    .nav-logo-box {
+      background: white;
+      padding: 0.3rem 0.75rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--blue);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-tagline {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.1em;
+    }
+
+    .hero {
+      min-height: 100vh;
+      background: var(--blue);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.04) 60px, rgba(255,255,255,0.04) 61px),
+        repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.04) 60px, rgba(255,255,255,0.04) 61px);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      font-weight: 700;
+      color: white;
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s forwards;
+    }
+
+    .hero-title .accent {
+      color: rgba(255,255,255,0.3);
+      font-style: italic;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.75);
+      max-width: 500px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.7s forwards;
+    }
+
+    .hero-scroll {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.9s forwards;
+    }
+
+    .scroll-line { width: 60px; height: 1px; background: rgba(255,255,255,0.4); }
+
+    .scroll-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .hero-watermark {
+      position: absolute;
+      right: -1rem;
+      bottom: -2rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.05);
+      letter-spacing: -0.05em;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .selector-section {
+      padding: 5rem 3rem;
+      background: var(--white);
+      border-bottom: 3px solid var(--blue);
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--blue);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-sub { font-size: 1rem; color: var(--gray); margin-bottom: 3rem; }
+
+    .category-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+
+    .cat-tab {
+      padding: 0.5rem 1.25rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--gray);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-tab:hover, .cat-tab.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .model-card {
+      border: 2px solid var(--border);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      background: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .model-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--blue);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .model-card:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,144,223,0.15); }
+    .model-card:hover::after { transform: scaleX(1); }
+    .model-card.selected { border-color: var(--blue); background: var(--blue-light); }
+    .model-card.selected::after { transform: scaleX(1); }
+    .model-card.hidden { display: none; }
+
+    .model-brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--blue);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .model-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+    }
+
+    .model-category { font-size: 0.75rem; color: var(--gray); }
+    .model-price { margin-top: 0.75rem; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 600; color: var(--blue); }
+
+    .selected-badge {
+      position: absolute;
+      top: 0.75rem; right: 0.75rem;
+      width: 20px; height: 20px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.7rem;
+    }
+
+    .model-card.selected .selected-badge { display: flex; }
+
+    .comparison-section {
+      padding: 5rem 3rem;
+      background: var(--bg);
+      display: none;
+    }
+
+    .comparison-section.visible { display: block; }
+
+    .comparison-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .comparison-model-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 4rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 0.9;
+      color: var(--blue);
+    }
+
+    .comparison-model-name span {
+      display: block;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--gray);
+      text-transform: none;
+      font-family: 'Barlow', sans-serif;
+      margin-bottom: 0.5rem;
+    }
+
+    .change-btn {
+      padding: 0.75rem 2rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      color: var(--gray);
+      transition: all 0.2s;
+    }
+
+    .change-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    .spec-hero {
+      background: var(--blue);
+      margin-bottom: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
+
+    .spec-hero-item {
+      padding: 2rem 1.5rem;
+      border-right: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .spec-hero-item:last-child { border-right: none; }
+
+    .spec-hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .spec-hero-value {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+      line-height: 1;
+    }
+
+    .spec-hero-unit { font-size: 0.9rem; font-weight: 400; color: rgba(255,255,255,0.6); margin-left: 0.2rem; }
+
+    .comp-table-wrapper { overflow-x: auto; margin-bottom: 3rem; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--white); }
+
+    thead tr { background: var(--blue); color: white; }
+
+    thead th {
+      padding: 1.25rem 1.5rem;
+      text-align: left;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-right: 1px solid rgba(255,255,255,0.15);
+      white-space: nowrap;
+    }
+
+    thead th.foton-col { background: var(--blue-dark); }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:hover { background: var(--bg); }
+
+    tbody td {
+      padding: 1rem 1.5rem;
+      border-right: 1px solid var(--border);
+      color: var(--dark);
+      font-size: 0.9rem;
+    }
+
+    tbody td:first-child {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--gray-light);
+    }
+
+    tbody td.foton-col { background: var(--blue-light); font-weight: 500; }
+
+    .pros-cons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .pros-box, .cons-box { padding: 2rem; background: var(--white); }
+    .pros-box { border-top: 3px solid #1a7a3a; }
+    .cons-box { border-top: 3px solid var(--blue); }
+
+    .box-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.25rem;
+    }
+
+    .pros-box .box-title { color: #1a7a3a; }
+    .cons-box .box-title { color: var(--blue); }
+
+    .pros-cons-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .pros-cons-list li {
+      font-size: 0.9rem;
+      color: var(--dark);
+      line-height: 1.5;
+      padding-left: 1.25rem;
+      position: relative;
+    }
+
+    .pros-cons-list li::before { position: absolute; left: 0; font-weight: 700; }
+    .pros-box .pros-cons-list li::before { content: '+'; color: #1a7a3a; }
+    .cons-box .pros-cons-list li::before { content: '−'; color: var(--blue); }
+
+    .competitors-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      color: var(--dark);
+    }
+
+    .competitor-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .comp-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      transition: all 0.25s;
+    }
+
+    .comp-card:hover { box-shadow: 0 6px 20px rgba(0,144,223,0.12); transform: translateY(-2px); }
+
+    .comp-card-brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--gray);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .comp-card-model {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .comp-mini-specs { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+
+    .comp-mini-spec {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .comp-mini-spec-label { color: var(--gray); }
+    .comp-mini-spec-value { font-weight: 500; }
+
+    .verdict {
+      font-size: 0.8rem;
+      color: var(--gray);
+      line-height: 1.6;
+      font-style: italic;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--gray-light);
+    }
+
+    .cta-section {
+      background: var(--blue);
+      padding: 5rem 3rem;
+      text-align: center;
+    }
+
+    .cta-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .cta-sub { color: rgba(255,255,255,0.7); font-size: 1rem; margin-bottom: 2.5rem; }
+
+    .cta-btn {
+      display: inline-block;
+      background: white;
+      color: var(--blue);
+      padding: 1rem 3rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .cta-btn:hover { background: var(--bg); transform: translateY(-2px); }
+
+    footer {
+      background: var(--dark);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-brand { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1rem; color: white; }
+    .footer-brand span { color: var(--blue); }
+    .footer-text { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: #555; letter-spacing: 0.1em; }
+
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.5s, transform 0.5s; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 1.5rem; }
+      .hero, .selector-section, .comparison-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .hero-title { font-size: 3rem; }
+      .spec-hero { grid-template-columns: 1fr 1fr; }
+      .pros-cons-grid { grid-template-columns: 1fr; }
+      .comparison-model-name { font-size: 2.5rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo-box">ANDES MOTOR</div>
+    <div class="nav-tagline">Comparador de Camiones</div>
+  </div>
+  <div class="nav-right">FOTON · IVECO · CHILE</div>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">// Herramienta de comparación técnica</p>
+  <h1 class="hero-title">
+    Elige el<br>
+    camión <span class="accent">correcto</span><br>
+    para ti.
+  </h1>
+  <p class="hero-desc">Compara los modelos Foton disponibles en Chile contra su competencia directa. Datos técnicos reales, ventajas claras.</p>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Selecciona un modelo para comenzar</span>
+  </div>
+  <div class="hero-watermark">FOTON</div>
+</div>
+
+<div class="selector-section">
+  <p class="section-label">// Paso 01</p>
+  <h2 class="section-title">Selecciona un modelo Foton</h2>
+  <p class="section-sub">Elige el modelo que quieres comparar contra la competencia</p>
+  <div class="category-tabs">
+    <button class="cat-tab active" onclick="filterCategory(this,'todos')">Todos</button>
+    <button class="cat-tab" onclick="filterCategory(this,'liviano')">Livianos</button>
+    <button class="cat-tab" onclick="filterCategory(this,'mediano')">Medianos</button>
+    <button class="cat-tab" onclick="filterCategory(this,'pesado')">Pesados</button>
+  </div>
+  <div class="models-grid" id="modelsGrid"></div>
+</div>
+
+<div class="comparison-section" id="comparisonSection">
+  <div class="comparison-header">
+    <div>
+      <p class="section-label">// Análisis comparativo</p>
+      <div class="comparison-model-name" id="compModelName"><span>Foton</span>—</div>
+    </div>
+    <button class="change-btn" onclick="closeComparison()">← Cambiar modelo</button>
+  </div>
+  <div class="spec-hero fade-in">
+    <div class="spec-hero-item"><div class="spec-hero-label">Motor</div><div class="spec-hero-value" id="sh-motor">—</div></div>
+    <div class="spec-hero-item"><div class="spec-hero-label">Potencia</div><div class="spec-hero-value" id="sh-hp">—</div></div>
+    <div class="spec-hero-item"><div class="spec-hero-label">Carga útil</div><div class="spec-hero-value" id="sh-carga">—</div></div>
+    <div class="spec-hero-item"><div class="spec-hero-label">Precio desde</div><div class="spec-hero-value" id="sh-precio">—</div></div>
+  </div>
+  <div class="comp-table-wrapper fade-in">
+    <table><thead id="compHead"></thead><tbody id="compBody"></tbody></table>
+  </div>
+  <div class="pros-cons-grid fade-in" id="prosConsGrid"></div>
+  <h3 class="competitors-title fade-in">Competidores en detalle</h3>
+  <div class="competitor-cards fade-in" id="competitorCards"></div>
+</div>
+
+<div class="cta-section">
+  <h2 class="cta-title">¿Listo para cotizar?</h2>
+  <p class="cta-sub">Nuestro equipo comercial te entrega una propuesta a medida para tu operación.</p>
+  <a href="https://foton.cl/cotizar-ahora" target="_blank" class="cta-btn">Cotizar ahora →</a>
+</div>
+
+<footer>
+  <div class="footer-brand">ANDES <span>MOTOR</span></div>
+  <div class="footer-text">GRUPO KAUFMANN · AV. AMÉRICO VESPUCIO #760, PUDAHUEL · +56 22 720 2221</div>
+</footer>
+
+<script>
+const models = [
+  {
+    id: 's513', name: 'S513', category: 'liviano',
+    motor: 'Cummins ISF 2.8', hp: 130, torque: '400 Nm', carga: 3.5, pbt: 5.5,
+    transmision: 'Manual 5V', precio: '$14.490.000',
+    pros: ['Precio más competitivo del segmento liviano','Motor Cummins con garantía y repuestos en Chile','Doble cabina disponible para transporte de personal','Consumo eficiente: aprox. 8-9 L/100km'],
+    cons: ['Sin opción de transmisión AMT en esta versión','Menor carga útil vs. algunos competidores'],
+    competitors: [
+      { brand: 'JAC', model: 'X200', motor: 'Cummins ISF 2.8', hp: 130, torque: '400 Nm', carga: 3.3, pbt: 5.3, transmision: 'Manual 5V', precio: '$15.200.000', verdict: 'Spec similar al S513 pero con menor carga útil y precio más alto. Red de servicios más limitada.' },
+      { brand: 'Dongfeng', model: 'DF 5.5T', motor: 'Yuchai YC4S', hp: 125, torque: '380 Nm', carga: 3.2, pbt: 5.5, transmision: 'Manual 5V', precio: '$13.900.000', verdict: 'Precio levemente inferior pero motor Yuchai con menor respaldo técnico local y menor potencia.' }
+    ]
+  },
+  {
+    id: 's614', name: 'S614', category: 'liviano',
+    motor: 'Cummins ISF 3.8', hp: 155, torque: '520 Nm', carga: 4.5, pbt: 6.5,
+    transmision: 'Manual 6V / AMT', precio: '$17.690.000',
+    pros: ['Disponible con transmisión AMT — ideal para conductores menos experimentados','Motor Cummins con excelente respaldo en Chile','Mayor carga útil de su categoría (4.5 ton)','Cabina moderna con buen equipamiento de serie'],
+    cons: ['La versión AMT tiene sobreprecio considerable','Algunos competidores ofrecen frenos de disco delanteros de serie'],
+    competitors: [
+      { brand: 'JAC', model: 'X260', motor: 'Cummins ISF 3.8', hp: 155, torque: '520 Nm', carga: 4.2, pbt: 6.5, transmision: 'Manual 6V', precio: '$18.500.000', verdict: 'Mismo motor Cummins pero sin opción AMT. Precio más alto y 300 kg menos de carga útil.' },
+      { brand: 'Iveco', model: 'Daily 70-170', motor: 'F1C 3.0 Turbo', hp: 170, torque: '430 Nm', carga: 4.0, pbt: 7.0, transmision: 'Manual 6V', precio: '$26.000.000', verdict: 'Mayor prestigio de marca europea y más potencia, pero precio significativamente más alto y menor carga útil.' }
+    ]
+  },
+  {
+    id: 's915', name: 'S915', category: 'mediano',
+    motor: 'Cummins ISF 3.8 E5', hp: 170, torque: '620 Nm', carga: 6.0, pbt: 9.5,
+    transmision: 'Manual 6V / AMT', precio: '$24.990.000',
+    pros: ['Mejor relación precio/carga en el segmento de 9.5 ton','Motor Euro 5 — cumple normativa vigente','Versión AMT disponible para mayor comodidad','Amplia red de servicio Andes Motor en todo Chile'],
+    cons: ['Frenos de tambor traseros (competencia ofrece disco en gama media)','Suspensión de ballesta vs. neumática en opciones premium'],
+    competitors: [
+      { brand: 'JAC', model: 'N900', motor: 'Cummins ISB 3.9', hp: 160, torque: '580 Nm', carga: 5.5, pbt: 9.0, transmision: 'Manual 6V', precio: '$26.500.000', verdict: 'Menor potencia y carga útil que el S915, con precio superior. Foton gana claramente en valor.' },
+      { brand: 'Dongfeng', model: 'KR 9T', motor: 'Cummins ISB 4.5', hp: 180, torque: '650 Nm', carga: 6.0, pbt: 9.5, transmision: 'Manual 6V', precio: '$25.800.000', verdict: 'Spec comparable con leve ventaja en potencia, pero red de servicios más reducida en Chile.' },
+      { brand: 'Shacman', model: 'X3000 9T', motor: 'Weichai WP4', hp: 175, torque: '640 Nm', carga: 5.8, pbt: 9.5, transmision: 'Manual 6V', precio: '$23.500.000', verdict: 'Precio levemente menor pero motor Weichai con menor respaldo técnico local. Menor carga útil.' }
+    ]
+  },
+  {
+    id: 's1016', name: 'S1016L', category: 'mediano',
+    motor: 'Cummins ISB 4.5 E5', hp: 190, torque: '750 Nm', carga: 7.5, pbt: 10.8,
+    transmision: 'Manual 6V', precio: '$26.490.000',
+    pros: ['Mayor PBT del segmento mediano Foton (10.8 ton)','Motor Cummins ISB de alta confiabilidad comprobada','Ideal para distribución y logística urbana/interurbana','Precio muy competitivo vs. importaciones europeas'],
+    cons: ['Sin versión AMT disponible actualmente','Cabina más básica comparada con marcas europeas'],
+    competitors: [
+      { brand: 'JAC', model: 'N1042', motor: 'Cummins ISB 4.5', hp: 185, torque: '720 Nm', carga: 7.0, pbt: 10.5, transmision: 'Manual 6V', precio: '$28.900.000', verdict: 'Menor carga útil y precio superior. El S1016L ofrece más tonelaje por menos dinero.' },
+      { brand: 'Dongfeng', model: 'KR 11T', motor: 'Cummins ISB 4.5', hp: 190, torque: '750 Nm', carga: 7.5, pbt: 11.0, transmision: 'Manual 6V', precio: '$27.200.000', verdict: 'Spec prácticamente idéntico pero con menor red de servicios y soporte postventa en Chile.' }
+    ]
+  },
+  {
+    id: '1827', name: '1827', category: 'pesado',
+    motor: 'Cummins ISB 6.7 E5', hp: 270, torque: '1100 Nm', carga: 15.0, pbt: 18.0,
+    transmision: 'Manual 9V', precio: '$41.990.000',
+    pros: ['Motor Cummins ISB 6.7 — referente mundial en confiabilidad','Alto torque (1100 Nm) para carga pesada en rutas exigentes','Precio muy inferior a equivalentes europeos','Disponible en versión aljibe para minería e industria'],
+    cons: ['Sin transmisión AMT — requiere conductor con experiencia','Cabina sin opción de litera para rutas de largo aliento'],
+    competitors: [
+      { brand: 'Shacman', model: 'X3000 18T', motor: 'Weichai WP7', hp: 280, torque: '1150 Nm', carga: 15.0, pbt: 18.0, transmision: 'Manual 9V', precio: '$39.500.000', verdict: 'Precio algo menor, pero motor Weichai con menor disponibilidad de repuestos en Chile.' },
+      { brand: 'Mercedes-Benz', model: 'Atego 1726', motor: 'OM 936 6.4', hp: 260, torque: '1000 Nm', carga: 13.5, pbt: 18.0, transmision: 'Manual / Auto', precio: '$72.000.000', verdict: 'Marca premium con mejor confort y tecnología, pero precio casi el doble y menor carga útil.' },
+      { brand: 'Iveco', model: 'Tector 170E28', motor: 'Cursor 6 6.7', hp: 280, torque: '1050 Nm', carga: 14.0, pbt: 18.0, transmision: 'Manual 8V', precio: '$65.000.000', verdict: 'Tecnología italiana de alta gama pero precio premium. El 1827 ofrece 75% del rendimiento al 65% del costo.' }
+    ]
+  },
+  {
+    id: '3344', name: '3344', category: 'pesado',
+    motor: 'Cummins ISL 8.9 E5', hp: 340, torque: '1630 Nm', carga: 20.0, pbt: 33.0,
+    transmision: 'AMT 12V', precio: 'USD $80.000',
+    pros: ['Transmisión AMT 12 velocidades — máxima comodidad en largas distancias','Motor Cummins 8.9L con torque extraordinario (1630 Nm)','Configuración 6x4 ideal para minería y rutas de alta exigencia','Precio muy competitivo vs. Scania, Volvo y Mercedes'],
+    cons: ['Precio en USD expuesto a fluctuación del tipo de cambio','Tiempo de entrega mayor por importación directa'],
+    competitors: [
+      { brand: 'Scania', model: 'R 410 6x4', motor: 'DC13 12.7L', hp: 410, torque: '2150 Nm', carga: 22.0, pbt: 33.0, transmision: 'AMT 12V', precio: 'USD $175.000', verdict: 'Marca sueca premium con mayor rendimiento, pero más del doble del precio.' },
+      { brand: 'Shacman', model: 'X3000 6x4', motor: 'MAN D2676', hp: 340, torque: '1600 Nm', carga: 20.0, pbt: 33.0, transmision: 'AMT 12V', precio: 'USD $72.000', verdict: 'Spec similar y precio levemente menor, pero el motor Cummins del Foton tiene mayor red de servicio en Chile.' }
+    ]
+  }
+];
+
+let currentFilter = 'todos';
+
+function renderModels() {
+  const grid = document.getElementById('modelsGrid');
+  grid.innerHTML = '';
+  models.forEach(m => {
+    const card = document.createElement('div');
+    card.className = `model-card${currentFilter !== 'todos' && m.category !== currentFilter ? ' hidden' : ''}`;
+    card.dataset.id = m.id;
+    card.dataset.cat = m.category;
+    card.innerHTML = `
+      <div class="selected-badge">✓</div>
+      <div class="model-brand">FOTON CHILE</div>
+      <div class="model-name">${m.name}</div>
+      <div class="model-category">${m.category.charAt(0).toUpperCase()+m.category.slice(1)} · PBT ${m.pbt} ton</div>
+      <div class="model-price">${m.precio}</div>
+    `;
+    card.onclick = () => selectModel(m.id);
+    grid.appendChild(card);
+  });
+}
+
+function filterCategory(btn, cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.model-card').forEach(card => {
+    card.classList.toggle('hidden', cat !== 'todos' && card.dataset.cat !== cat);
+  });
+}
+
+function selectModel(id) {
+  document.querySelectorAll('.model-card').forEach(c => c.classList.toggle('selected', c.dataset.id === id));
+  renderComparison(id);
+  const sec = document.getElementById('comparisonSection');
+  sec.classList.add('visible');
+  setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  setTimeout(() => document.querySelectorAll('.fade-in').forEach(el => el.classList.add('visible')), 400);
+}
+
+function closeComparison() {
+  document.getElementById('comparisonSection').classList.remove('visible');
+  document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.fade-in').forEach(el => el.classList.remove('visible'));
+}
+
+function renderComparison(id) {
+  const m = models.find(x => x.id === id);
+  if (!m) return;
+
+  document.getElementById('compModelName').innerHTML = `<span>Foton</span>${m.name}`;
+  document.getElementById('sh-motor').textContent = m.motor;
+  document.getElementById('sh-hp').innerHTML = `${m.hp}<span class="spec-hero-unit">hp</span>`;
+  document.getElementById('sh-carga').innerHTML = `${m.carga}<span class="spec-hero-unit">ton</span>`;
+  document.getElementById('sh-precio').textContent = m.precio;
+
+  const cols = [`Foton ${m.name}`, ...m.competitors.map(c => `${c.brand} ${c.model}`)];
+  const rows = [
+    ['Motor', m.motor, ...m.competitors.map(c => c.motor)],
+    ['Potencia', `${m.hp} hp`, ...m.competitors.map(c => `${c.hp} hp`)],
+    ['Torque', m.torque, ...m.competitors.map(c => c.torque)],
+    ['Carga útil', `${m.carga} ton`, ...m.competitors.map(c => `${c.carga} ton`)],
+    ['PBT', `${m.pbt} ton`, ...m.competitors.map(c => `${c.pbt} ton`)],
+    ['Transmisión', m.transmision, ...m.competitors.map(c => c.transmision)],
+    ['Precio desde', m.precio, ...m.competitors.map(c => c.precio)],
+  ];
+
+  document.getElementById('compHead').innerHTML = `<tr>
+    <th style="width:160px">Especificación</th>
+    ${cols.map((c,i) => `<th class="${i===0?'foton-col':''}">${c}</th>`).join('')}
+  </tr>`;
+
+  document.getElementById('compBody').innerHTML = rows.map(row => `<tr>
+    <td>${row[0]}</td>
+    ${row.slice(1).map((cell,i) => `<td class="${i===0?'foton-col':''}">${cell}</td>`).join('')}
+  </tr>`).join('');
+
+  document.getElementById('prosConsGrid').innerHTML = `
+    <div class="pros-box">
+      <div class="box-title">✓ Ventajas Foton ${m.name}</div>
+      <ul class="pros-cons-list">${m.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+    </div>
+    <div class="cons-box">
+      <div class="box-title">− Consideraciones</div>
+      <ul class="pros-cons-list">${m.cons.map(c => `<li>${c}</li>`).join('')}</ul>
+    </div>
+  `;
+
+  document.getElementById('competitorCards').innerHTML = m.competitors.map(c => `
+    <div class="comp-card">
+      <div class="comp-card-brand">${c.brand}</div>
+      <div class="comp-card-model">${c.model}</div>
+      <div class="comp-mini-specs">
+        <div class="comp-mini-spec"><span class="comp-mini-spec-label">Motor</span><span class="comp-mini-spec-value">${c.motor}</span></div>
+        <div class="comp-mini-spec"><span class="comp-mini-spec-label">Potencia</span><span class="comp-mini-spec-value">${c.hp} hp</span></div>
+        <div class="comp-mini-spec"><span class="comp-mini-spec-label">Carga útil</span><span class="comp-mini-spec-value">${c.carga} ton</span></div>
+        <div class="comp-mini-spec"><span class="comp-mini-spec-label">Precio</span><span class="comp-mini-spec-value">${c.precio}</span></div>
+      </div>
+      <div class="verdict">${c.verdict}</div>
+    </div>
+  `).join('');
+}
+
+renderModels();
+</script>
+</body>
+</html>
